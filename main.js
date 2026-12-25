@@ -19,7 +19,7 @@ async function start(){
  const Z={hero:maakHero(ctx),werk:maakWerk(ctx),motor:maakMotor(ctx),haven:maakHaven(ctx),top:maakTop(ctx)},kamer=maakKamer(ctx);
  const N=PROJECTEN.length,H=[];let q=0;for(const [k,l] of[['hero',1.7],['werk',N+.9],['motor',4],['haven',4.2],['top',3.3]]){H.push({k,a:q,b:q+l});q+=l}const EIND=q,HT=.36;ctx.duur={haven:4.2+2*HT,top:3.3+HT,samen:2*HT};
  const deelVan=k=>H.find(h=>h.k===k),pv=(h,S)=>clamp((S-(h.a?h.a-HT:0))/((h.b===EIND?h.b:h.b+HT)-(h.a?h.a-HT:0)));
- const KORT=.7;$('hoogte').style.height=(EIND*KORT+1)*100+'svh';
+ const KORT=.824;$('hoogte').style.height=(EIND*KORT+1)*100+'svh';
  const fs=new T.Mesh(new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,3,-1,0,-1,3,0],3)));fs.frustumCulled=false;const fsS=new T.Scene();fsS.add(fs);const fsC=new T.Camera();
  const vs='varying vec2 v;void main(){v=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}';const mt=(f,u)=>new T.ShaderMaterial({vertexShader:vs,fragmentShader:f,uniforms:u,depthTest:false,depthWrite:false});
  const RT=(s=0,d=false)=>new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,samples:s,depthBuffer:d,minFilter:T.LinearFilter,magFilter:T.LinearFilter});
