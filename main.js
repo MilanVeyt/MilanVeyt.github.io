@@ -120,7 +120,7 @@ async function start(){
   if(ctx.lo===false&&open<0&&a.k==='werk'&&mu.ax)ctx.zweef=Z.werk.raak(mu.x,mu.y);else ctx.zweef=-1;document.body.style.cursor=ctx.zweef>=0?'pointer':'';
   if(enkelB){scene(kamer,0,dt,A);za=kamer;m=0;zb=null}else{scene(za,pa,dt,A);ctx.poort=m===4?Z.haven.deur:null;if(m&&zb&&(k>0||m===4))scene(zb,pb,dt,B);else if(m!==4){m=0}}
   if(m===4){const hv=Z.haven,f=1/(Math.max(hv.afst,.02)*Math.tan(hv.cam.fov*Math.PI/360));u.uR.value.set(1.2*f,3*f);u.uHoek.value=hv.hoek;k=ss(9,.8,hv.afst)}
-  u.tA.value=A.texture;u.tB.value=B.texture;u.uK.value=k;u.uM.value=m;u.uS.value=rust||kt>0||za===Z.werk||zb===Z.werk?0:ctx.snel.value*.55;
+  u.tA.value=A.texture;u.tB.value=B.texture;u.uK.value=k;u.uM.value=m;u.uS.value=rust||kt>0?0:ctx.snel.value*.44;
   let C=C0;if(!m&&Math.abs(u.uS.value)<.002)C=A;else pas(meng,C);
   const mix=(n)=>m&&zb?lerp(za[n],zb[n],k):za[n];
   const gloed=mix('bloei');let o=bl[4];if(gloed>.01){let bron=C;bl.forEach((t,j)=>{neer.uniforms.t.value=bron.texture;neer.uniforms.p.value.set(1/bron.width,1/bron.height);neer.uniforms.d.value=j?0:.82;pas(neer,t);bron=t});
