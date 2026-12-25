@@ -16,7 +16,7 @@ export function maakSchoen(ctx,U){
  const S=new T.Group(),lo=ctx.lo,cu=t=>.5-.5*Math.cos(Math.PI*t);
  const twee=(m,f=17,x='')=>{m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vL;uniform mat4 uInv;').replace('#include <project_vertex>','#include <project_vertex>\nvL=(uInv*modelMatrix*vec4(transformed,1.)).xyz;');
    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vL;uniform sampler2D uSpoor;uniform vec2 uRes;uniform float uVet,uT;'+RUIS).replace('#include <map_fragment>','#include <map_fragment>\n'+x).replace('#include <opaque_fragment>',`#include <opaque_fragment>
-    {vec2 sc=gl_FragCoord.xy/uRes;float r=texture2D(uSpoor,sc).r+ruis(sc*vec2(7.,5.)+uT*.15)*.05;float fr=max(fwidth(r),1e-4);float o=smoothstep(-fr,fr,r-.37)*(1.-uVet);float rn=(1.-smoothstep(1.1*fr,2.2*fr,abs(r-.37)))*(1.-uVet);
+    {vec2 sc=gl_FragCoord.xy/uRes;float r=texture2D(uSpoor,sc).r;float rw=1.-smoothstep(.08,.14,abs(r-.37));if(rw>0.)r+=ruis(sc*vec2(7.,5.)+uT*.15)*.05*rw;float fr=max(fwidth(r),1e-4);float o=smoothstep(-fr,fr,r-.37)*(1.-uVet);float rn=(1.-smoothstep(1.1*fr,2.2*fr,abs(r-.37)))*(1.-uVet);
     float li=clamp(dot(normal,normalize(vec3(-.35,.75,.6))),0.,1.);float rim=pow(1.-abs(dot(normal,normalize(vViewPosition))),2.6);
     float k=vL.y*${f.toFixed(1)}+vL.z*1.2;float a=lijn(k,mix(.05,.3,li*li)+uVet*.5);vec3 c=vec3(.93,.95,.9)*(a*mix(.38,1.05,li)+rim*.3)+vec3(.012,.014,.015);c=mix(c,vec3(.93,.95,.9),smoothstep(.7,1.,uVet));
     gl_FragColor.rgb=mix(c,gl_FragColor.rgb,o)*(1.-rn)+vec3(1.,.62,.02)*rn;}`)};m.customProgramCacheKey=()=>'tw'+f+x.length;return m};

@@ -1,4 +1,4 @@
-import * as T from 'three';import {V,ss,lerp,clamp,veter,sliert,n2,RUIS,toeval} from './hulp.js';
+import * as T from 'three';import {V,ss,lerp,clamp,veter,sliert,n2,RUIS,toeval,ordenen} from './hulp.js';
 const PIEK=V(1.2,0,-20);
 export function hoogte(x,z){let h=0,a=1,f=.085,w=1;for(let i=0;i<7;i++){let n=1-Math.abs(n2(x*f+13.7,z*f+4.1));n*=n;h+=n*a*w;w=clamp(n*1.5);a*=.48;f*=2.07}
  const d=Math.hypot((x-PIEK.x)*.9,z-PIEK.z);const dal=Math.exp(-(x*x)/7)*ss(-17,-4,z);return h*2.9-3.4+5.4*Math.exp(-d*d/26)+1.6*Math.exp(-d*d/160)-dal*2.1+Math.abs(x)*.05}
@@ -10,7 +10,7 @@ export function maakTop(ctx){
  const bol=new T.Mesh(new T.SphereGeometry(140,48,32),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:u,vertexShader:'varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:LUCHT+`varying vec3 v;void main(){vec3 d=normalize(v);vec3 c=lucht(d);float z=dot(d,uZ);c+=vec3(9.,6.,3.)*smoothstep(.99935,.99965,z);
   vec2 q=d.xz/(d.y+.16);float w=ruis(q*vec2(.5,1.7)+uT*.008)*.5+ruis(q*vec2(1.4,4.2)-uT*.012)*.3+ruis(q*vec2(3.,9.))*.14;w=smoothstep(.08,.75,w)*smoothstep(.02,.14,d.y)*(1.-smoothstep(.3,.75,d.y));c=mix(c,vec3(1.,.6,.34)*(.75+pow(max(z,0.),5.)*1.1),w*.62);
   float st=step(.9985,h21(floor(d.xy*190.)))*smoothstep(.45,.8,d.y);c+=st*.5;gl_FragColor=vec4(c,1.);}`}));bol.renderOrder=1;s.add(bol);
- const nx=ctx.lo?230:360,nz=ctx.lo?190:300,W=74,L=62,g=new T.PlaneGeometry(W,L,nx,nz);g.rotateX(-Math.PI/2);g.translate(0,0,-20);const p=g.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,hoogte(p.getX(i),p.getZ(i)));g.computeVertexNormals();
+ const nx=ctx.lo?230:360,nz=ctx.lo?190:300,W=74,L=62,g=ordenen(new T.PlaneGeometry(W,L,nx,nz),nx,nz);g.rotateX(-Math.PI/2);g.translate(0,0,-20);const p=g.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,hoogte(p.getX(i),p.getZ(i)));g.computeVertexNormals();
  s.add(new T.Mesh(g,new T.ShaderMaterial({uniforms:u,vertexShader:'varying vec3 vW,vN;void main(){vW=position;vN=normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:LUCHT+`varying vec3 vW,vN;void main(){vec3 n=normalize(vN);float k=ruis(vW.xz*3.1)+ruis(vW.xz*8.3)*.6+ruis(vW.xz*21.)*.35;float e=ruis(vW.xz*3.1+.08)+ruis(vW.xz*8.3+.2)*.6+ruis(vW.xz*21.+.5)*.35;n=normalize(n+vec3((k-e)*.4,0.,(k-e)*.35));
   vec3 zl=normalize(uZ+vec3(-.35,.3,.42));float l=max(dot(n,zl),0.);vec3 rots=mix(vec3(.075,.085,.095),vec3(.2,.16,.14),k*.35+.4);float sn=smoothstep(.52,.72,n.y+k*.07)*smoothstep(.2,2.2,vW.y+k*.4);vec3 al=mix(rots,vec3(.72,.76,.8),sn);
   vec3 c=al*(vec3(1.9,1.02,.52)*l*1.7+vec3(.13,.2,.27)*(.55+.45*n.y));
@@ -30,9 +30,10 @@ export function maakTop(ctx){
  koord.lijf.material.onBeforeCompile=h=>{h.uniforms.uW=wind;h.vertexShader='uniform float uW;\n'+h.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
   float ww=smoothstep(${D0.toFixed(3)},${D1.toFixed(3)},position.y);transformed.x+=sin(uW*.7+position.y*.5)*.07*ww;transformed.z+=sin(uW*.5+transformed.x*.8)*.12*ww;transformed.y+=sin(uW*.8)*.05*ww;`)};
  const los=sliert(140);los.visible=false;los.material.emissive.set(0xffffff);los.material.emissiveMap=los.material.map;s.add(los);const lq=[...Array(141)].map(()=>V());
- const sg=new T.BufferGeometry(),sa=[];for(let i=0;i<(ctx.lo?260:600);i++)sa.push((r()-.5)*22,r()*11-2,r()*-24+6);sg.setAttribute('position',new T.Float32BufferAttribute(sa,3));const sn=new T.Points(sg,new T.PointsMaterial({color:0xffd2a0,size:.035,transparent:true,opacity:.7,depthWrite:false}));sn.frustumCulled=false;s.add(sn);
+ const sg=new T.BufferGeometry(),sa=[];for(let i=0;i<(ctx.lo?260:600);i++)sa.push((r()-.5)*22,r()*11-2,r()*-24+6);sg.setAttribute('position',new T.Float32BufferAttribute(sa,3));const sn=new T.Points(sg,new T.PointsMaterial({color:0xffd2a0,size:.035,transparent:true,opacity:.7,depthWrite:false}));sn.frustumCulled=false;s.add(sn);const vlok={value:0};sn.material.onBeforeCompile=h=>{h.uniforms.uW=vlok;h.fragmentShader=h.fragmentShader.replace('#include <map_particle_fragment>','diffuseColor.a*=smoothstep(.5,.36,length(gl_PointCoord-.5));');h.vertexShader='uniform float uW;\n'+h.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+  transformed.x=mod(position.x+uW*.7+11.,22.)-11.;transformed.y+=sin(uW*.4+position.z*.7)*.3;`).replace('gl_PointSize = size;','gl_PointSize = size*smoothstep(0.,1.5,11.-abs(transformed.x));')};
  const LAND=fP*.5,VOOR=.17,KLAAR=2.45,punt=koord.kop.clone();punt.visible=false;s.add(punt);let s0=-1.95;
- return {s,cam,film:1,vig:.4,bloei:.55,update(p,t){const w=ctx.asp<.8,k=ss(0,.72,p);cam.fov=w?58:44;
+ return {s,cam,glad:true,film:1,vig:.4,bloei:.55,update(p,t){const w=ctx.asp<.8,k=ss(0,.72,p);cam.fov=w?58:44;
   const z=lerp(7,w?-5.5:-7,k),x=Math.sin(k*3.1)*1.3+ctx.mx*.5;const gr=hoogte(x,z);const y=Math.max(lerp(1.1,ty*.62,k),gr+.75)+ctx.my*.3;cam.position.set(x,y,z);
   cam.lookAt(lerp(-.6,PIEK.x,k),lerp(1.4,ty+(w?1.4:lerp(1.6,2.25,ss(.5,1,k))),k),PIEK.z);
   const d=ctx.poort;if(d)s0=(d.start-1)*ctx.duur.haven;
@@ -43,4 +44,4 @@ export function maakTop(ctx){
    for(let i=0;i<=140;i++){const u=i/140,v=1-u;lq[i].set(0,0,0).addScaledVector(E,v*v*v).addScaledVector(b1,3*v*v*u).addScaledVector(b2,3*v*u*u).addScaledVector(J,u*u*u);if(i>8)lq[i].y=Math.max(lq[i].y,hoogte(lq[i].x,lq[i].z)+.05)}
    const r0=d.dik*af*Math.tan(cam.fov*Math.PI/360);los.material.emissiveIntensity=.38*ss(1,3,d.afst);los.vorm(lq,u=>lerp(r0,.05,ss(0,1,u)),sl);
    if(punt.visible){const i=Math.floor(sl*140),j=Math.max(i-1,0);punt.position.copy(lq[i]);punt.scale.setScalar(lerp(r0,.05,ss(0,1,i/140))/.1);punt.quaternion.setFromUnitVectors(V(0,1,0),V().subVectors(lq[j+1],lq[j]).normalize())}}
-  wind.value=t;koord.groei(tot,van);if(d&&sl<1)koord.visible=false;zwaai(koord.kop.position,t);sn.position.x=(t*.7%6)-3;sn.position.y=Math.sin(t*.4)*.3}}}
+  wind.value=t;koord.groei(tot,van);if(d&&sl<1)koord.visible=false;zwaai(koord.kop.position,t);vlok.value=t}}}

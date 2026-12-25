@@ -13,6 +13,7 @@ export function n2(x,y){const X=Math.floor(x),Y=Math.floor(y);x-=X;y-=Y;const u=
  const g=(h,a,b)=>{const t=h/256*6.2831853;return Math.cos(t)*a+Math.sin(t)*b};const A=P[(X&255)+P[Y&255]],B=P[(X+1&255)+P[Y&255]],C=P[(X&255)+P[Y+1&255]],D=P[(X+1&255)+P[Y+1&255]];
  return lerp(lerp(g(A,x,y),g(B,x-1,y),u),lerp(g(C,x,y-1),g(D,x-1,y-1),u),v)*1.4}
 export function toeval(s){return()=>{s=(s*16807)%2147483647;return s/2147483647}}
+export function ordenen(g,nx,ny){const l=[];for(let c=0;c<nx;c+=12)for(let y=ny-1;y>=0;y--)for(let x=c;x<Math.min(nx,c+12);x++){const a=x+(nx+1)*y,b=a+nx+1;l.push(a,b,a+1,b,b+1,a+1)}g.setIndex(l);return g}
 export function doek(w,h,f){const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);return c}
 export function tex(c,srgb=true,rep){const t=new T.CanvasTexture(c);if(srgb)t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;if(rep){t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(...rep)}return t}
 const vlecht=(bump)=>doek(64,64,(g,w,h)=>{g.fillStyle=bump?'#000':'#e0ac00';g.fillRect(0,0,w,h);
