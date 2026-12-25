@@ -1,0 +1,1 @@
+const b=document.getElementById('mail');if(b)b.onclick=async()=>{const a=b.textContent;try{await navigator.clipboard.writeText('milanveyt@icloud.com');b.textContent='Adres gekopieerd';setTimeout(()=>b.textContent=a,1800)}catch{}};
