@@ -1,7 +1,7 @@
 import * as T from 'three';import {V,ss,lerp,clamp,veter,doek,tex,toeval,RUIS} from './hulp.js';
 const LICHT={blending:T.CustomBlending,blendSrc:T.SrcAlphaFactor,blendDst:T.OneFactor,blendSrcAlpha:T.ZeroFactor,blendDstAlpha:T.OneFactor};
 export function maakHaven(ctx){
- const s=new T.Scene(),cam=new T.PerspectiveCamera(50,1,.1,220),MIST=0x06323c;s.background=new T.Color(MIST);s.fog=new T.FogExp2(MIST,.021);s.environment=ctx.env;s.environmentIntensity=.18;
+ const s=new T.Scene(),cam=new T.PerspectiveCamera(50,1,.1,220),MIST=0x06323c;s.background=new T.Color(MIST);s.fog=new T.FogExp2(MIST,.021);
  const r=toeval(5);
  const vlek=(g,w,h,n,kl,mx)=>{for(let i=0;i<n;i++){g.globalAlpha=r()*mx;g.fillStyle=kl;g.fillRect(r()*w,r()*h,1+r()*w*.3,1+r()*2)}g.globalAlpha=1};
  const etiket=(g,x,y,b,h)=>{g.fillStyle='#eceae2';g.fillRect(x,y,b,h);g.fillStyle='#1b1b1b';for(let k=x+b*.1;k<x+b*.9;){const d=1+r()*3.2;g.fillRect(k,y+h*.16,d,h*.42);k+=d+1+r()*2.6}g.fillRect(x+b*.1,y+h*.7,b*.5,h*.1)};
@@ -47,6 +47,9 @@ export function maakHaven(ctx){
  const smal=ctx.asp0<.8,DX=smal?0:-.82,DZ=smal?-1.25:0;const pt=[V(-30,34,-30),V(-12,38,-14),V(-3,37.5,-3),V(0,35.5,0)];for(let i=0;i<=26;i++){const y=34-i*1.2,a=i*.62,R=.35+.95*Math.sin(i/26*Math.PI),e=ss(17,25,i);pt.push(V(lerp(Math.cos(a)*R,DX,e),y,lerp(Math.sin(a)*R*1.5,DZ,e)))}pt.push(V(DX,1.7,DZ),V(DX,.6,DZ));const v=veter(pt,.055,{seg:ctx.lo?500:900});
  v.lijf.material.onBeforeCompile=h=>{h.fragmentShader=h.fragmentShader.replace('#include <opaque_fragment>','outgoingLight=outgoingLight/(1.+outgoingLight*vec3(.74,1.32,4.));\n#include <opaque_fragment>')};s.add(v);const deur=V(DX,2.6,DZ);let gD=1;for(let i=200;i>0;i--)if(v.kr.getPointAt(i/200).y>2.6){gD=i/200;break}
  const alf=new T.Color(3,1.1,.25);
+ const kubus=h=>{h.fragmentShader=h.fragmentShader.replace('#include <common>','#include <common>\nvec3 kubus(vec3 n){vec3 q=n*n;return vec3(q.x*(n.x>0.?.093:.1478)+q.y*(n.y>0.?.4295:.0081)+q.z*(n.z>0.?.0922:.0196));}').replace('#include <lights_fragment_maps>','#include <lights_fragment_maps>\niblIrradiance+=PI*kubus(inverseTransformDirection(geometryNormal,viewMatrix));radiance+=kubus(inverseTransformDirection(reflect(-geometryViewDir,geometryNormal),viewMatrix));')};
+ s.traverse(q=>{for(const k of[q.material].flat())if(k?.isMeshStandardMaterial){if(q===v.lijf||q===v.kop){k.envMap=ctx.env;k.envMapIntensity=.18}else k.onBeforeCompile=kubus}});
+ const hoek=[[-1.2,-3],[1.2,-3],[-1.2,3],[1.2,3]],e0=V();
  const o={s,cam,film:1,vig:.7,bloei:.95,hoek:0,afst:99,update(p,t,dt){
   const d=ss(.12,.36,p),w=ctx.asp<.8;const y=p<.3?lerp(40,33,ss(0,.3,p)):lerp(33,3.35,Math.pow(clamp((p-.3)/.66),1.12));
   const z=lerp(30,0,ss(0,.33,p));o.hoek=ss(.4,.98,p)*Math.PI*(w?1:.5);
@@ -55,4 +58,4 @@ export function maakHaven(ctx){
   mee.position.set(0,y-2.5,0);mee.intensity=60*d;on.intensity=80*ss(.35,.8,p);stof.position.set(Math.sin(t*.2)*.3,-((t*.12)%2),0);bun.material.uniforms.uO.value=.2*(1-ss(.55,.85,p));gl.material.opacity=.55*(1-ss(.8,.95,p)*.8);
   o.afst=y-2.6;const gr=clamp(.13+p*1.35);v.groei(gr);
   const gat=ss(.42,.5,p);gloed.material.opacity=1-gat;gloed.material.color.copy(alf).multiplyScalar(1-gat);
-  cam.updateProjectionMatrix();cam.updateMatrixWorld();const e=deur.clone().project(cam);o.deur={x:e.x,y:e.y,dik:.055/(o.afst*Math.tan(cam.fov*Math.PI/360)),afst:o.afst,p,start:(gD-.13)/1.35}}};return o}
+  cam.updateProjectionMatrix();cam.updateMatrixWorld();const e=deur.clone().project(cam);let x0=1,x1=0,y0=1,y1=0;for(const [x,z] of hoek){e0.set(x,2.6,z).project(cam);const a=e0.x*.5+.5,b=e0.y*.5+.5;x0=Math.min(x0,a);x1=Math.max(x1,a);y0=Math.min(y0,b);y1=Math.max(y1,b)}o.gat=[clamp(x0-.03),clamp(y0-.03),clamp(x1+.03),clamp(y1+.03)];o.deur={x:e.x,y:e.y,dik:.055/(o.afst*Math.tan(cam.fov*Math.PI/360)),afst:o.afst,p,start:(gD-.13)/1.35}}};return o}
