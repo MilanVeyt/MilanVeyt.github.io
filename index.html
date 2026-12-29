@@ -41,7 +41,7 @@ nav button:hover span,nav a:hover span{background-size:100% 1.5px}
 .knop:hover{background:var(--geel);color:#111}
 .links{left:clamp(18px,3vw,44px);top:50%;width:min(480px,calc(100vw - 36px))}
 .laagl{left:clamp(18px,3vw,44px);bottom:clamp(30px,6vh,64px);width:min(560px,calc(100vw - 36px))}
-.rechts{right:clamp(76px,8vw,120px);top:50%;width:min(460px,calc(100vw - 36px))}
+.rechts{right:clamp(76px,8vw,120px);top:50%;width:min(460px,34vw)}
 [data-s=haven] p{font-weight:500}[data-s=haven]::before{content:"";position:absolute;z-index:-1;inset:-70px -120px -60px -90px;background:radial-gradient(closest-side,#0b0c0dcc 35%,#0b0c0d00)}
 .einde{left:0;right:0;bottom:clamp(30px,5.5vh,64px);text-align:center;padding:0 18px}
 .einde h2{font-size:clamp(38px,5.2vw,84px)}.einde p{margin:14px auto 0}
@@ -81,6 +81,7 @@ nav button:hover span,nav a:hover span{background-size:100% 1.5px}
  .kaartje h2{font-size:8.4vw}.einde h2{font-size:12.4vw}.einde{bottom:48px}.laagl{bottom:56px}
  .onder{grid-template-columns:minmax(0,1fr);gap:12px}.onder h2{font-size:8.4vw}
 }
+@media(min-width:761px) and (max-aspect-ratio:4/5){.links,.rechts{top:78%}}
 @media(max-height:520px){.t p{font-size:15px;margin-top:8px}.t h2{font-size:32px}#km{height:44vh}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>

@@ -41,3 +41,9 @@ export function studio(r,wand,strips){const s=new T.Scene();s.add(new T.Mesh(new
  for(const [x,y,z,w,h,k,c=0xffffff] of strips){const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(c).multiplyScalar(k),side:T.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);s.add(m)}
  const p=new T.PMREMGenerator(r),t=p.fromScene(s,.03).texture;p.dispose();return t}
 export function ruis(x,y){const f=Math.floor,C=.211324865405187,F=.366025403784439,m=a=>a-f(a/289)*289,pp=a=>m((a*34+1)*a);let q=(x+y)*F,ix=f(x+q),iy=f(y+q),t=(ix+iy)*C,x0=x-ix+t,y0=y-iy+t,a=x0>y0?1:0,b=1-a;const P=[[x0,y0,0,0],[x0-a+C,y0-b+C,a,b],[x0-1+2*C,y0-1+2*C,1,1]];ix=m(ix);iy=m(iy);let r=0;for(const [X,Y,i,j] of P){let k=Math.max(.5-X*X-Y*Y,0);k*=k;k*=k;const p=pp(pp(iy+j)+ix+i),w=p*.024390243902439,g=2*(w-f(w))-1,h=Math.abs(g)-.5,o=f(g+.5),c=g-o;k*=1.79284291400159-.85373472095314*(c*c+h*h);r+=k*(c*X+h*Y)}return 130*r}
+export function smelt(g){g.updateMatrixWorld(true);const terug=g.matrixWorld.clone().invert(),per=new Map(),weg=[];
+ (function loop(o){if(o.userData.los)return;for(const k of o.children)loop(k);if(o.isMesh){per.has(o.material)||per.set(o.material,[]);per.get(o.material).push(o);weg.push(o)}})(g);
+ for(const [mat,l] of per){const deel=l.map(o=>{const q=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();return q.applyMatrix4(new T.Matrix4().multiplyMatrices(terug,o.matrixWorld))});const uit=new T.BufferGeometry();
+  for(const [n,k] of[['position',3],['normal',3],['uv',2]]){const a=new Float32Array(deel.reduce((x,q)=>x+q.attributes.position.count*k,0));let i=0;for(const q of deel){a.set(q.attributes[n].array,i);i+=q.attributes.position.count*k}uit.setAttribute(n,new T.BufferAttribute(a,k))}
+  const m=new T.Mesh(uit,mat);m.castShadow=m.receiveShadow=true;g.add(m);deel.forEach(q=>q.dispose())}
+ weg.forEach(o=>{o.removeFromParent();o.geometry.dispose()});return g}

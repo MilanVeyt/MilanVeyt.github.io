@@ -51,7 +51,7 @@ export function maakHaven(ctx){
  s.traverse(q=>{for(const k of[q.material].flat())if(k?.isMeshStandardMaterial){if(q===v.lijf||q===v.kop){k.envMap=ctx.env;k.envMapIntensity=.18}else k.onBeforeCompile=kubus}});
  const hoek=[[-1.2,-3],[1.2,-3],[-1.2,3],[1.2,3]],e0=V();
  const o={s,cam,film:1,vig:.7,bloei:.95,hoek:0,afst:99,update(p,t,dt){
-  const d=ss(.12,.36,p),w=ctx.asp<.8;const y=p<.3?lerp(40,33,ss(0,.3,p)):lerp(33,3.35,Math.pow(clamp((p-.3)/.66),1.12));
+  const d=ss(.12,.36,p),w=ctx.asp<.8;const u=clamp(p/.96),y=lerp(40,3.35,(u<.34?u*u/.68:u-.17)/.83);
   const z=lerp(30,0,ss(0,.33,p));o.hoek=ss(.4,.98,p)*Math.PI*(w?1:.5);
   cam.fov=w?66:52;cam.position.set(Math.sin(p*5)*2*(1-d)+ctx.mx*.5*(1-ss(.8,.95,p)),y,z+ctx.my*.4*(1-ss(.8,.95,p)));
   const vooruit=V(-.1*(1-d),lerp(-.32,-1,d),lerp(-1,0,d)).normalize();const op=V(0,1-d,0).add(V(Math.sin(o.hoek),0,-Math.cos(o.hoek)).multiplyScalar(d)).normalize();cam.up.copy(op);cam.lookAt(cam.position.clone().add(vooruit));cam.up.set(0,1,0);
