@@ -1,7 +1,7 @@
 import * as T from 'three';import {ss,lerp,clamp,studio} from './hulp.js';import {PROJECTEN} from './data.js';
-import {maakHero} from './hero.js';import {maakWerk,WERK0,WERKD} from './werk.js';import {maakMotor} from './motor.js';import {maakHaven} from './haven.js';import {maakTop} from './top.js';import {maakKamer} from './kamer.js';
+import {maakHero} from './hero.js';import {maakWerk,WERK0,WERKD} from './werk.js';import {maakBouw} from './bouw.js';import {maakHaven} from './haven.js';import {maakTop} from './top.js';import {maakKamer} from './kamer.js';
 const $=i=>document.getElementById(i),rust=matchMedia('(prefers-reduced-motion:reduce)').matches;
-function plat(){document.documentElement.classList.add('no3d');const m=$('plat');m.innerHTML='<h1>Milan Veyt</h1><p style="margin-top:20px;max-width:52ch">Ik zoek wat beter kan en bouw de oplossing. Met marketing, communicatie en AI. Vanaf 22 maart 2027 zoek ik een stage.</p><p style="margin-top:20px"><a href="over/">Over mij</a>, <a href="blog/">blog</a></p>'+PROJECTEN.map(p=>`<article><h2>${p.naam}</h2><p>${p.tekst}</p>${p.beeld.map(b=>`<img loading="lazy" width="1280" height="800" alt="${p.naam}" src="img/${b}.webp">`).join('')}</article>`).join('')}
+function plat(){document.documentElement.classList.add('no3d');const m=$('plat');m.innerHTML='<h1>Milan Veyt</h1><p style="margin-top:20px;max-width:52ch">Bij elk probleem zoek ik de oplossing en bouw die zelf. Met marketing, communicatie en AI. Vanaf 22 maart 2027 zoek ik een stage.</p><p style="margin-top:20px"><a href="over/">Over mij</a>, <a href="blog/">blog</a></p>'+PROJECTEN.map(p=>`<article><h2>${p.naam}</h2><p>${p.tekst}</p>${p.beeld.map(b=>`<img loading="lazy" width="1280" height="800" alt="${p.naam}" src="img/${b}.webp">`).join('')}</article>`).join('')}
 $('ogen').innerHTML=[15,55,95,135].map(y=>`<circle cx="20" cy="${y}" r="9"/><circle cx="100" cy="${y}" r="9"/>`).join('');
 let r;try{r=new T.WebGLRenderer({canvas:$('gl'),antialias:false,powerPreference:'high-performance',alpha:false})}catch(e){plat()}
 if(r)start().catch(e=>{console.error(e);plat()});
@@ -16,8 +16,8 @@ async function start(){
  const SX=96,SY=54,sd=new Uint8Array(SX*SY),sf=new Float32Array(SX*SY),st=new T.DataTexture(sd,SX,SY,T.RedFormat);st.minFilter=st.magFilter=T.LinearFilter;st.unpackAlignment=1;
  const ctx={lo,rust,asp:1,asp0:innerWidth/innerHeight,mx:0,my:0,intro:rust?1:0,dS:0,zweef:-1,tijd:{value:0},snel:{value:0},res:{value:new T.Vector2()},spoor:{value:st},tex:{img},
   env:studio(r,0x2a2d30,[[0,9,0,12,5,9],[-9,3,3,4,10,6],[9,2,4,3,9,4],[0,2,9,9,2,3]]),envRood:studio(r,0x360602,[[0,9,2,9,2.2,7,0xfff6ee],[-9,3,3,2,11,6.5,0xfff6ee],[9,4,1,1.4,12,5,0xffe9dc],[3,1,9,1,6,1.6],[0,-9,0,14,14,.22,0xff3010],[-3,5,-9,3,7,2.5]])};
- const Z={hero:maakHero(ctx),werk:maakWerk(ctx),motor:maakMotor(ctx),haven:maakHaven(ctx),top:maakTop(ctx)},kamer=maakKamer(ctx);
- const N=PROJECTEN.length,H=[];let q=0;for(const [k,l] of[['hero',1.7],['werk',N+.9],['motor',4],['haven',4.2],['top',3.3]]){H.push({k,a:q,b:q+l});q+=l}const EIND=q,HT=.36;ctx.duur={haven:4.2+2*HT,top:3.3+HT,samen:2*HT};
+ const Z={hero:maakHero(ctx),werk:maakWerk(ctx),bouw:maakBouw(ctx),haven:maakHaven(ctx),top:maakTop(ctx)},kamer=maakKamer(ctx);
+ const N=PROJECTEN.length,H=[];let q=0;for(const [k,l] of[['hero',1.7],['werk',N+.9],['bouw',4],['haven',4.2],['top',3.3]]){H.push({k,a:q,b:q+l});q+=l}const EIND=q,HT=.36;ctx.duur={haven:4.2+2*HT,top:3.3+HT,samen:2*HT};
  const deelVan=k=>H.find(h=>h.k===k),pv=(h,S)=>clamp((S-(h.a?h.a-HT:0))/((h.b===EIND?h.b:h.b+HT)-(h.a?h.a-HT:0)));
  const KORT=.824;$('hoogte').style.height=(EIND*KORT+1)*100+'svh';
  const fs=new T.Mesh(new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,3,-1,0,-1,3,0],3)));fs.frustumCulled=false;const fsS=new T.Scene();fsS.add(fs);const fsC=new T.Camera();
@@ -69,7 +69,7 @@ varying vec2 v;uniform sampler2D tA,tB;uniform float uK,uAsp,uHoek,uS,uT;uniform
  let S=0,open=-1,kt=0,teken=true,tijd=0,vorig=performance.now()/1000;const doelS=()=>clamp(scrollY/VH,0,EIND);S=doelS();
  const naar=(s,zacht=true)=>scrollTo({top:s*VH,behavior:zacht&&!rust?'smooth':'auto'});
  const werkS=(i)=>{const h=deelVan('werk'),a=h.a-HT,b=h.b+HT;return a+(b-a)*(WERK0+WERKD*i)};
- document.querySelectorAll('[data-naar]').forEach(b=>b.onclick=()=>{const n=b.dataset.naar;naar(n==='werk'?werkS(0):n==='motor'?deelVan('motor').a+1.05:EIND)});
+ document.querySelectorAll('[data-naar]').forEach(b=>b.onclick=()=>{const n=b.dataset.naar;naar(n==='werk'?werkS(0):n==='bouw'?deelVan('bouw').a+1.05:EIND)});
  $('merk').onclick=e=>{e.preventDefault();naar(0)};
  const km=$('km'),kmB=km.querySelector('b'),kmI=km.querySelector('i');let greep=null;
  const sleep=e=>{const k=km.getBoundingClientRect();scrollTo(0,clamp((e.clientY-greep-k.top)/k.height)*EIND*VH)};
@@ -119,7 +119,7 @@ varying vec2 v;uniform sampler2D tA,tB;uniform float uK,uAsp,uHoek,uS,uT;uniform
   const h=huidig(),i=H.indexOf(h);let a=h,b=null,k=0,m=0;
   if(S>h.b-HT&&i<4){b=H[i+1];k=(S-h.b+HT)/(2*HT)}else if(S<h.a+HT&&i>0){a=H[i-1];b=h;k=(S-h.a+HT)/(2*HT)}
   let za=Z[a.k],zb=b&&Z[b.k],pa=pv(a,S),pb=b?pv(b,S):0;
-  if(b){m={hero:1,werk:2,motor:3,haven:4}[a.k];if(m===1)k=ss(.52,.95,k);if(m===2)k=ss(0,1,k)}
+  if(b){m={hero:1,werk:2,bouw:3,haven:4}[a.k];if(m===1)k=ss(.52,.95,k);if(m===2)k=ss(0,1,k)}
   if(a.k==='haven'){const p=pa;if(p>.42){m=4;zb=Z.top;pb=b?pb:0}}
   const u=mg;u.uC.value.set(.5,.5);
   if(kt>0){m=2;k=ss(0,1,kt);za=Z.werk;pa=pv(deelVan('werk'),S);zb=kamer;pb=0;u.uC.value.copy(midden)}
