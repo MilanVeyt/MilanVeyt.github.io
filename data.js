@@ -14,7 +14,8 @@ export const PROJECTEN=[
  tekst:'Overdag tap je pintjes, \u2019s nachts trek je naar de haven. Een game in de stijl van een tekenfilm, bedoeld voor Steam. Hij is nog lang niet af.',beeld:['h2','h1','h3','h4']},
 {id:'stagezoeker',naam:'Stagezoeker',soort:'Webtool',kleur:'#ff2d1a',
  kort:'Van bedrijfsinfo naar stagemail.',
- tekst:'Vul één keer je profiel in en plak info over een bedrijf. Een gratis AI schrijft je stagemail. Jij leest na en verstuurt. Dit is het nieuwe ontwerp, daar bouw ik nu aan.',beeld:['s1']},
+ tekst:'Een gratis tool waarmee een student een persoonlijke sollicitatiemail maakt. Vul één keer je profiel in en plak info over een bedrijf. Een gratis AI schrijft je stagemail. Jij leest na en verstuurt.',
+ link:['Probeer de Stagezoeker','https://milanveyt.github.io/stagezoeker/'],beeld:['s1','s2']},
 {id:'posters',naam:'Drie posters',soort:'Grafisch ontwerp',kleur:'#ff5a00',
  kort:'Een rits, vijf slokken en een loopschoen.',
  tekst:'Een trein die een rits dichttrekt, een woord dat wakker wordt en een schoen die naar buiten wil. Elke poster is één idee.',beeld:['p1','p2','p3','p4']}];
